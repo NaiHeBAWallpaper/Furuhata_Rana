@@ -49,7 +49,8 @@ const subtitleLocales = {
 	Chinese: 'zh-Hans',
 	TraditionalChinese: 'zh-Hant',
 	Japanese: 'ja',
-	Korean: 'ko'
+	Korean: 'ko',
+	Thai: 'th'
 };
 let isVoicelinePlaying = false;
 
@@ -86,7 +87,8 @@ const AUDIO_DETAIL = [
                 "항상 나를 돌봐주셔서 감사합니다.",
                 "익숙한 천장...",
                 "어떻게든 널 볼 수 있어서 너무 행복해."
-            ]
+            ],
+            Thai: ["...ขอบคุณที่ดูแลฉันมาตลอดนะคะ คุณครู","เพดานที่คุ้นเคย... สินะคะ","ดีจังเลยที่หาทางมาเจอคุณครูได้ค่ะ"]
         }
     },
     {
@@ -115,7 +117,8 @@ const AUDIO_DETAIL = [
                 "왜 내가 배달 패키지 안에 있어?",
                 "기차 티켓을 샀는데 기념품에 돈이 없어서...",
                 "그리고 스켈에 선생님에게 지목된 카르도드 박스가 있다는 걸 알게 됐습니다. 그래서 저는 그 기념품이 되기로 결심했습니다."
-            ]
+            ],
+            Thai: ["หืม? ทำไมถึงอยู่ในกล่องพัสดุเหรอคะ...? ก็เพราะ ‘เข้าไปได้’ น่ะสิคะ","พอซื้อตั๋วรถไฟแล้ว ก็ไม่เหลือเงินซื้อของฝากเลยค่ะ...","แล้วฉันก็เห็นว่าที่ชาเล่ต์มีกล่องลังจ่าหน้าถึงคุณครูอยู่พอดี เลยลองเป็นของฝากเองซะเลยค่ะ"]
         }
     },
     {
@@ -144,7 +147,8 @@ const AUDIO_DETAIL = [
                 "아무 문제도 없지, 시간을 살리는 데는 꽤 잘해요.",
                 "포장재가 좋고 푹신한데, 당신이 너무 조심해서 열었기 때문에, 선생님, 저는 완전히 괜찮습니다.",
                 "젠장..."
-            ]
+            ],
+            Thai: ["ไม่มีปัญหาค่ะ ฉันถนัดหาอะไรทำฆ่าเวลาอยู่แล้ว—","วัสดุกันกระแทกก็นุ่มฟู แล้วคุณครูก็เปิดกล่องอย่างระวัง ฉันเลยปลอดภัยดีค่ะ","ฮึฮึ..."]
         }
     },
     {
@@ -173,7 +177,8 @@ const AUDIO_DETAIL = [
                 "네 얼굴을 이렇게 볼 수 있어서 너무 행복해",
                 "널 보고 싶었어 선생님",
                 "맙소사"
-            ]
+            ],
+            Thai: ["ดีใจจังเลยค่ะ ที่ได้เห็นหน้าคุณครูแบบนี้","ฉันอยากเจอคุณครูมากเลยค่ะ","อืม..."]
         }
     },
     {
@@ -202,7 +207,8 @@ const AUDIO_DETAIL = [
                 "맙소사",
                 "그럼 좋은 밤",
                 "음냐."
-            ]
+            ],
+            Thai: ["ฮ้าว...","ถ้าอย่างนั้น ราตรีสวัสดิ์นะคะ","คร่อก..."]
         }
     }
 ];
@@ -328,7 +334,7 @@ function playVoiceline() {
 			track.play().catch(finish);
 
 			if (dialogBox) {
-				textbox.textContent = dialog[window.selectedLanguage][index];
+				textbox.textContent = getSubtitleText(dialog, window.selectedLanguage, index);
 				textbox.style.opacity = 1;
 			}
 		},
@@ -504,6 +510,16 @@ function setMouse(event) {
 	return { x: ax - canvas.width * positionX, y: ay - canvas.height * positionY };
 }
 
+function getSubtitleText(dialog, language, index) {
+	let text = dialog?.[language]?.[index];
+	if (text == null && language === 'Thai') {
+		language = 'English';
+		text = dialog?.[language]?.[index];
+	}
+	textbox.lang = subtitleLocales[language];
+	return text ?? "";
+}
+
 function updateSubtitleLanguage() {
 	let language = subtitleLanguagePreference;
 	if (language === 'auto') {
@@ -517,6 +533,8 @@ function updateSubtitleLanguage() {
 			language = 'Japanese';
 		} else if (primary === 'ko' || primary === 'korean' || primary === 'koreana') {
 			language = 'Korean';
+		} else if (primary === 'th' || primary === 'thai') {
+			language = 'Thai';
 		} else {
 			language = 'English';
 		}
@@ -526,7 +544,7 @@ function updateSubtitleLanguage() {
 	window.selectedLanguage = language;
 	textbox.lang = subtitleLocales[language];
 	const clip = currentTracks.at(-1);
-	if (dialogBox && clip) textbox.textContent = clip.dialog[language][clip.index];
+	if (dialogBox && clip) textbox.textContent = getSubtitleText(clip.dialog, language, clip.index);
 }
 
 function init() {
