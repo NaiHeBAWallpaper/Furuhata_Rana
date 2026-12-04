@@ -1,3 +1,5 @@
+![Furuhata Rana wallpaper preview](assets/loading.jpg)
+
 # Furuhata Rana
 
 A Blue Archive web wallpaper for Wallpaper Engine.
